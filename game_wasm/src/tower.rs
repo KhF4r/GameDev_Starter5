@@ -3,48 +3,74 @@ pub const EPS: f64 = 1e-6;
 pub type Mat2 = [[f64; 2]; 2];
 pub type Vec3 = [f64; 3];
 
-/// PROGRAM 8 (Minggu 10): Periksa syarat subruang pada sampel.
-///
-/// `in_set` adalah aturan keanggotaan himpunan bagian dari R^3.
-/// Kembalikan `true` hanya jika ketiga syarat terpenuhi pada sampel:
-/// 1. vektor nol anggota himpunan,
-/// 2. untuk setiap pasangan sampel yang anggota, u + v juga anggota,
-/// 3. untuk setiap skalar dan sampel yang anggota, k * u juga anggota.
-///
-/// Sampel yang bukan anggota diabaikan. Skalar `NaN` atau ±∞ membuat hasil `false`.
-/// Hasil `true` hanya berlaku untuk sampel yang diperiksa.
 pub fn is_subspace_under_samples(
     _in_set: impl Fn(Vec3) -> bool,
     _samples: &[Vec3],
     _scalars: &[f64],
 ) -> bool {
-    todo!("Periksa vektor nol, kemudian penjumlahan dan perkalian skalar pada setiap sampel anggota.")
+    if scalars.iter().any(|k| !k.is_finite()) {
+        return false;
+    }
+    if !in_set([0.0, 0.0, 0.0]) {
+        return false;
+    }
+
+    let members: Vec<Vec3> = samples.iter().copied().filter(|&v| in_set(v)).collect();
+
+    for (i, &u) in members.iter().enumerate() {
+        for &v in &members[i..] {
+            let sum = [u[0] + v[0], u[1] + v[1], u[2] + v[2]];
+            if !in_set(sum) {
+                return false;
+            }
+        }
+        for &k in scalars {
+            let scaled = [k * u[0], k * u[1], k * u[2]];
+            if !in_set(scaled) {
+                return false;
+            }
+        }
+    }
+
+    true
 }
 
-/// PROGRAM 10 (Minggu 12): Ortogonalisasi dan normalisasi Gram-Schmidt di R^3.
-///
-/// Kembalikan `[e1, e2, e3]` yang ortonormal dan menjangkau ruang yang sama
-/// dengan vektor input, dengan `e1` sejajar `v1` dan `span(e1, e2) = span(v1, v2)`.
-/// Tanda tiap vektor basis bebas.
-/// Kembalikan `None` jika ada residual yang normanya <= EPS atau ada masukan
-/// yang tidak berhingga.
 pub fn gram_schmidt_3d(_v1: Vec3, _v2: Vec3, _v3: Vec3) -> Option<[Vec3; 3]> {
-    todo!("Kurangi proyeksi pada basis yang sudah ortonormal, lalu normalisasi tiap vektor.")
+    let inputs = [v1, v2, v3];
+    if inputs.iter().any(|v| !is_finite_vec3(*v)) {
+        return None;
+    }
+
+    let mut basis: [Vec3; 3] = [[0.0; 3]; 3];
+    for (i, &v) in inputs.iter().enumerate() {
+        let mut w = v;
+        for &e in &basis[..i] {
+            let proj = dot3(w, e);
+            w = [w[0] - proj * e[0], w[1] - proj * e[1], w[2] - proj * e[2]];
+        }
+        let n = norm3(w);
+        if !n.is_finite() || n <= EPS {
+            return None;
+        }
+        let e = [w[0] / n, w[1] / n, w[2] / n];
+        if !is_finite_vec3(e) {
+            return None;
+        }
+        basis[i] = e;
+    }
+
+    Some(basis)
 }
 
-/// PROGRAM 11 (Minggu 13): Transformasi linear pada vektor, T(v) = A v.
-///
-/// `col0` dan `col1` adalah kolom pertama dan kedua dari A.
 pub fn apply_linear_transform(_col0: [f64; 2], _col1: [f64; 2], _v: [f64; 2]) -> [f64; 2] {
-    todo!("Hitung col0 * v[0] + col1 * v[1].")
+    [
+        col0[0] * v[0] + col1[0] * v[1],
+        col0[1] * v[0] + col1[1] * v[1],
+    ]
 }
 
-/// Transformasi linear pada ruang matriks 2 x 2, T(M) = A M B.
-///
-/// `a`, `m`, `b` disimpan baris per baris: `a[0]` adalah baris pertama A.
-/// Perkalian dari kiri (A) dan dari kanan (B) keduanya diterapkan.
 pub fn apply_matrix_operator(_a: Mat2, _m: Mat2, _b: Mat2) -> Mat2 {
-    todo!("Hitung (A * M) * B.")
+    mat2_mul(mat2_mul(a, m), b)
 }
 
 /// MINGGU 14: Nilai eigen matriks 2 x 2 dari persamaan karakteristik.
