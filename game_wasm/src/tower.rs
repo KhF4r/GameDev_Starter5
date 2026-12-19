@@ -3,16 +3,6 @@ pub const EPS: f64 = 1e-6;
 pub type Mat2 = [[f64; 2]; 2];
 pub type Vec3 = [f64; 3];
 
-/// PROGRAM 8 (Minggu 10): Periksa syarat subruang pada sampel.
-///
-/// `in_set` adalah aturan keanggotaan himpunan bagian dari R^3.
-/// Kembalikan `true` hanya jika ketiga syarat terpenuhi pada sampel:
-/// 1. vektor nol anggota himpunan,
-/// 2. untuk setiap pasangan sampel yang anggota, u + v juga anggota,
-/// 3. untuk setiap skalar dan sampel yang anggota, k * u juga anggota.
-///
-/// Sampel yang bukan anggota diabaikan. Skalar `NaN` atau ±∞ membuat hasil `false`.
-/// Hasil `true` hanya berlaku untuk sampel yang diperiksa.
 pub fn is_subspace_under_samples(
     in_set: impl Fn(Vec3) -> bool,
     samples: &[Vec3],
